@@ -6,6 +6,8 @@ Een Nederlandstalig stadsbouwspel in de browser, geïnspireerd op klassieke city
 
 Je kunt ook alle bestanden downloaden en `index.html` openen.
 
+**Installeren:** klik op het beginscherm op *Installeren als app* (Chrome en Edge). Op iPhone of iPad: deel-knop, *Zet op beginscherm*. Daarna werkt het spel ook zonder internet.
+
 ## Wat zit erin
 
 - Landschap met heuvels, rivieren, kust en watervallen, zelf te bewerken
@@ -40,3 +42,4 @@ Spellen staan in de localStorage van je browser. Met *Bewaar als bestand* neem j
 | `sim.js` | Simulatie, zonder schermcode en dus los te testen met Node |
 | `render.js` | Isometrische weergave en gebouwen |
 | `ui.js` | Menu's, vensters, bediening, geluid en opslaan |
+| `sw.js`, `manifest.json`, `icon-*.png` | Installeren als app en offline spelen |
