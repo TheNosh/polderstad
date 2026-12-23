@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Polderstad</title>
+<meta name="claude:search" content="Polderstad is een Nederlandstalig isometrisch stadsbouwspel voor de browser, in de geest van klassieke city builders zoals SimCity. De speler legt woon-, winkel- en industriegebieden aan, regelt stroom, water, wegen, metro, begroting en verordeningen, en bestrijdt rampen. Retro blauwe schil met oranje accenten, eigen getekende gebouwen, scenario's en opslaan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--nav:#17367a;--deep:#0f2657;--lift:#2a51a3;--pan:#f2f5fb;--ink:#14213d;--mut:#51607f;--acc:#ff8a1f;--line:#c5cfe4}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#1c2f55;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.1}
+[hidden]{display:none!important}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.b{color:var(--ink);background:var(--pan);border:2px solid;border-color:#fff #8b99b8 #8b99b8 #fff;border-radius:3px;padding:7px 12px;font-weight:600;min-height:40px}.b:hover{background:#fff}.b:active,.b[aria-pressed=true]{border-color:#8b99b8 #fff #fff #8b99b8;background:#ffd9b0}.b.go{background:var(--acc);border-color:#ffc58a #a9540a #a9540a #ffc58a;color:#2b1500}.b:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="cv" tabindex="0" aria-label="Speelveld"></canvas>
+<style>
+#top{position:fixed;left:0;right:0;top:0;background:var(--nav);color:#fff;border-bottom:3px solid var(--deep);box-shadow:inset 0 2px 0 var(--lift);z-index:5}
+.row{display:flex;align-items:center;gap:14px;padding:6px 12px;flex-wrap:wrap}
+#name{background:none;border:0;padding:0;font:800 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#fff;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat{font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.stat.neg{color:#ffb3a1}
+#rci{display:flex;gap:9px;height:34px;background:var(--deep);padding:3px 9px;border-radius:3px;align-items:center}#rci div{display:flex;gap:4px;align-items:center;height:100%}#rci u{position:relative;width:10px;height:100%;background:linear-gradient(#ffffff55,#ffffff55) 0 50%/100% 1px no-repeat,#ffffff14}#rci i{position:absolute;left:0;right:0}#rci b{font:700 16px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.seg{display:flex;gap:3px;margin-left:auto}.seg button{width:40px;height:38px;border-radius:3px;border:2px solid;border-color:#5b7cc4 #0b1c42 #0b1c42 #5b7cc4;background:var(--lift);display:grid;place-items:center}.seg button[aria-pressed=true]{background:var(--acc);border-color:#a9540a #ffc58a #ffc58a #a9540a}.seg svg{width:18px;height:18px;fill:#fff}
+#menu{display:flex;gap:2px;overflow-x:auto;background:var(--deep);padding:0 8px;scrollbar-width:none}#menu button{flex:none;background:none;border:0;color:#dfe8fb;padding:8px 10px;font-weight:500;font-size:15px;min-height:38px}#menu button:hover{background:var(--lift);color:#fff}
+</style>
+<header id="top" hidden><div class="row"><button id="name" title="Stadsnaam wijzigen"></button><span class="stat" id="date"></span><span class="stat" id="money"></span><span class="stat" id="pop"></span><div id="rci" title="Vraag naar wonen (W), winkels en kantoren (K) en industrie (I)"><div><b>W</b><u><i></i></u></div><div><b>K</b><u><i></i></u></div><div><b>I</b><u><i></i></u></div></div>
+<div class="seg" id="spd" role="group" aria-label="Snelheid"></div></div><nav id="menu" aria-label="Vensters"></nav></header>
+<style>
+#tools{position:fixed;left:0;top:92px;bottom:34px;width:130px;background:var(--nav);border-right:3px solid var(--deep);box-shadow:inset 2px 0 0 var(--lift);padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:start;overflow-y:auto;z-index:4;scrollbar-width:none}
+#tools button{padding:2px 0 3px;background:var(--pan);border:2px solid;border-color:#fff #8b99b8 #8b99b8 #fff;border-radius:3px;font:600 13px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;display:grid;justify-items:center;align-content:end;min-height:54px}#tools canvas,#sub canvas{display:block}#tools button[aria-pressed=true]{background:#ffd9b0;border-color:#8b99b8 #fff #fff #8b99b8}
+#sub{position:fixed;left:136px;top:98px;width:280px;max-height:calc(100% - 150px);overflow-y:auto;background:var(--pan);border:3px solid var(--nav);border-radius:4px;box-shadow:0 8px 22px rgba(8,18,45,.4);z-index:4}
+#sub h2{background:var(--nav);color:#fff;font-size:19px;padding:5px 10px 7px;position:sticky;top:0}#sub button{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:5px 10px 5px 6px;min-height:50px;line-height:1.15;font-weight:500}#sub button:hover{background:#fff}#sub button[aria-pressed=true]{background:#ffd9b0}#sub button:disabled{opacity:.5}#sub small{display:block;color:var(--mut);font-size:13px;font-weight:400}#sub span:last-child{font:700 16px/1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#nav{position:fixed;right:10px;bottom:46px;display:grid;grid-template-columns:44px 44px;gap:4px;z-index:3}#nav button{height:44px;padding:0;display:grid;place-items:center;background:var(--pan);border:2px solid;border-color:#fff #8b99b8 #8b99b8 #fff;border-radius:3px}#nav button[aria-pressed=true]{background:#ffd9b0}#nav svg{width:24px;height:24px;fill:none;stroke:var(--nav);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#bar{position:fixed;left:0;right:0;bottom:0;height:34px;background:var(--nav);color:#fff;border-top:3px solid var(--deep);display:flex;align-items:center;gap:18px;padding:0 12px;font-size:15px;z-index:5;white-space:nowrap}#tl{font-weight:600}#tick{color:#ffd3a3;overflow:hidden;text-overflow:ellipsis;flex:1}
+#alarm{position:fixed;top:102px;left:50%;transform:translateX(-50%);background:#c22a14;color:#fff;border:3px solid #fff;border-radius:4px;padding:8px 12px;display:flex;gap:12px;align-items:center;z-index:6;font-weight:600;max-width:min(560px,92vw)}
+</style>
+<div id="tools" role="toolbar" aria-label="Gereedschap" hidden></div><div id="sub" hidden></div>
+<div id="nav" hidden></div>
+<div id="alarm" hidden role="alert"><span></span><button class="b">Sluiten</button></div>
+<div id="bar" hidden><span id="tl"></span><span id="tick" aria-live="polite"></span></div>
+<style>
+.win{position:fixed;width:min(460px,calc(100vw - 16px));max-height:calc(100vh - 150px);background:var(--pan);border:3px solid var(--nav);border-radius:4px;box-shadow:0 10px 30px rgba(8,18,45,.45);z-index:10;display:flex;flex-direction:column}
+.win>header{background:var(--nav);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:3px 3px 5px 12px;cursor:move;touch-action:none}.win>header h2{font-size:21px;font-weight:700}.win>header button{width:40px;height:36px;background:none;border:0;color:#fff;font-size:24px;line-height:1}.win>div{padding:12px 14px;overflow:auto}
+.win table{width:100%;border-collapse:collapse;font-size:15px}.win td,.win th{padding:4px 6px 4px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.win td:last-child,.win th:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-right:0;white-space:nowrap}.win h3{font-size:19px;margin:14px 0 4px}.win h3:first-child{margin-top:0}.win p{margin:0 0 10px}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.bt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.meter{height:12px;background:var(--line);border-radius:2px;overflow:hidden}.meter i{display:block;height:100%;background:var(--nav)}
+label.ck{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}label.ck span{flex:1}label.ck small{display:block;color:var(--mut);font-size:14px}label.ck b{white-space:nowrap}
+.paper{background:#fff;padding:14px 16px;border:1px solid var(--line)}.paper h1{font-size:38px;font-weight:800;text-align:center;border-bottom:4px double var(--ink);padding-bottom:6px;margin-bottom:4px}.paper h2{font-size:29px;margin:12px 0 6px}.paper h3{border-top:1px solid var(--line);padding-top:8px}
+#mm{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}#gr{width:100%;height:230px;display:block}
+#start{position:fixed;inset:0;z-index:20;overflow:auto;background:linear-gradient(90deg,rgba(15,38,87,.94) 0,rgba(15,38,87,.8) 430px,rgba(15,38,87,.05) 800px)}#start>div{width:min(430px,100%);padding:5vh 28px 28px;color:#fff;min-height:100%}#start h1{font-size:clamp(56px,9vw,84px);font-weight:800;line-height:.9}#start p{margin:10px 0 18px;font-size:17px}#start .big{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 16px;font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}#start .big small{display:block;font:400 15px/1.3 Barlow,sans-serif;margin-top:2px}
+.f{display:grid;gap:3px;margin-bottom:10px;font-weight:600}.f input:not([type=range]),.f select{height:42px;border:2px solid #8b99b8;border-radius:3px;padding:0 10px;background:#fff;color:var(--ink);font-weight:500;width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#pv{width:100%;max-width:220px;aspect-ratio:1;image-rendering:pixelated;border:3px solid #fff}
+@media(max-width:760px){#rci{gap:5px;padding:3px 6px}.row{gap:4px 12px;padding:5px 8px}#name{font-size:20px;max-width:130px}.stat{font-size:17px}#rci{height:30px}.seg button{width:36px;height:34px}
+#tools{top:auto;bottom:34px;width:auto;right:0;height:68px;display:flex;overflow-x:auto;overflow-y:hidden;border-right:0;border-top:3px solid var(--deep)}#tools button{flex:0 0 56px}#sub{left:6px;right:6px;width:auto;top:auto;bottom:108px;max-height:44vh}#nav{bottom:110px;right:6px}#start{background:rgba(15,38,87,.86)}.win{left:8px!important;max-height:62vh}#alarm{top:128px;width:94vw}#bar{gap:10px;font-size:14px}}
+@media(max-height:760px) and (min-width:761px){#tools button{min-height:46px}#tools{width:130px}}
+</style>
+<div id="start"><div id="sb"></div></div>
+<script src="sim.js"></script><script src="render.js"></script><script src="ui.js"></script>
+</body></html>
